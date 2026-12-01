@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f2a37" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>Талбайн хяналт</title>
+  <script type="module" crossorigin src="./assets/index-DEjhbwMq.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DfPZaX7n.css">
+</head>
+<body>
+  <!-- Нүүр: төслүүд -->
+  <section id="home" class="screen">
+    <header class="topbar">
+      <div class="brand"><img src="icons/icon-192.png" alt="" /><div><b>Талбайн хяналт</b><small>IFC загвар · AR · гүйцэтгэл · асуудал</small></div></div>
+      <button class="icon-btn" id="btn-settings-home" title="Тохиргоо">⚙</button>
+    </header>
+    <main class="home-main">
+      <div class="home-actions">
+        <button class="btn primary big" id="btn-new-project">＋ Шинэ төсөл</button>
+        <label class="btn big"><input type="file" id="inp-import-pkg" accept=".zip,.tkz,application/zip" hidden />⇩ Багц нээх</label>
+      </div>
+      <div id="project-list" class="cards"></div>
+      <p class="muted small" id="storage-info"></p>
+    </main>
+  </section>
+
+  <!-- Төслийн ажлын талбар -->
+  <section id="app" class="screen hidden">
+    <header class="topbar">
+      <button class="icon-btn" id="btn-back" title="Төслүүд">‹</button>
+      <div class="title"><b id="proj-title">—</b><small id="proj-sub"></small></div>
+      <button class="icon-btn" id="btn-add-model" title="IFC нэмэх">＋</button>
+      <input type="file" id="inp-ifc" multiple hidden />
+    </header>
+    <div id="view">
+      <video id="cam-video" playsinline muted></video>
+      <div id="tool-hint" class="tool-hint hidden"></div>
+      <div class="fab-col" id="fab">
+        <button class="fab" data-act="fit" title="Бүтнээр">⤢</button>
+        <button class="fab" data-act="plan" title="Давхрын план">▤</button>
+        <button class="fab on" data-act="datums" title="Тэнхлэг, түвшин">⊞</button>
+        <button class="fab" data-act="color" title="Өнгө: гүйцэтгэл">◐</button>
+        <button class="fab" data-act="section" title="Огтлол">✂</button>
+        <button class="fab" data-act="measure" title="Хэмжих">📏</button>
+        <button class="fab" data-act="multi" title="Олноор сонгох">☑</button>
+        <button class="fab" data-act="showall" title="Бүгдийг харуулах">👁</button>
+      </div>
+      <div id="section-bar" class="slider-bar hidden">
+        <label>Хэвтээ огтлол <input type="range" id="rng-clip-y" min="0" max="1000" value="1000" /></label>
+        <label>Босоо огтлол <input type="range" id="rng-clip-x" min="0" max="1000" value="1000" /></label>
+      </div>
+      <div id="multi-bar" class="multi-bar hidden"></div>
+      <div id="plan-bar" class="plan-bar hidden">
+        <button class="btn small" id="plan-prev" title="Доод давхар">▼</button>
+        <select id="plan-sel"></select>
+        <button class="btn small" id="plan-next" title="Дээд давхар">▲</button>
+        <label title="Огтлолын өндөр давхрын шалнаас">✂<input type="number" id="plan-cut" value="1.2" step="0.1" min="0.1" max="6" /> м</label>
+        <button class="btn small" id="plan-slab" title="Хавтанг дүүргэж харуулах">▭</button>
+        <button class="btn small" id="plan-3d">3D</button>
+      </div>
+      <div id="progress" class="loading hidden"><div class="spinner"></div><div id="progress-text">Ачаалж байна…</div><div class="bar"><i id="progress-bar"></i></div></div>
+      <div id="empty-hint" class="empty-hint hidden">
+        <p><b>IFC загвар нэмнэ үү</b></p>
+        <p class="muted">Revit, Tekla, ArchiCAD-аас экспортолсон .ifc файл (IFC2x3, IFC4)</p>
+        <button class="btn primary" id="btn-add-model2">＋ IFC файл сонгох</button>
+      </div>
+    </div>
+    <div id="sheet" class="sheet hidden">
+      <div class="sheet-handle" id="sheet-handle"><i></i></div>
+      <div class="sheet-body" id="sheet-body"></div>
+    </div>
+    <nav class="tabbar" id="tabbar">
+      <button data-tab="model" class="active"><span>🏗</span>Загвар</button>
+      <button data-tab="ar"><span>📱</span>AR</button>
+      <button data-tab="issues"><span>⚑</span>Асуудал<em id="badge-issues" class="badge hidden"></em></button>
+      <button data-tab="progress"><span>▦</span>Явц</button>
+      <button data-tab="menu"><span>☰</span>Цэс</button>
+    </nav>
+  </section>
+
+  <!-- AR горимын давхарга (WebXR dom-overlay) -->
+  <div id="ar-overlay" class="hidden">
+    <div class="ar-top" data-xr-ui>
+      <button class="btn small dark" id="ar-exit">✕ Гарах</button>
+      <div id="ar-status" class="ar-status">Шал, хана руу утсаа чиглүүлж аажмаар хөдөлгөнө үү…</div>
+    </div>
+    <div class="ar-cross" id="ar-cross"><i></i></div>
+    <div id="ar-readout" class="ar-readout hidden" data-xr-ui></div>
+    <div class="ar-bottom" data-xr-ui>
+      <div class="ar-modes" id="ar-modes">
+        <button data-m="place" class="active">Байрлуулах</button>
+        <button data-m="pick">Сонгох</button>
+        <button data-m="deviation">Зөрүү</button>
+        <button data-m="measure">Метр</button>
+      </div>
+      <div id="ar-panel" class="ar-panel"></div>
+    </div>
+  </div>
+
+  <!-- Камер давхарлах горимын удирдлага -->
+  <div id="cam-ui" class="cam-ui hidden">
+    <div class="cam-top"><button class="btn small dark" id="cam-exit">✕ Гарах</button><span>Камер давхарлах (ойролцоо)</span></div>
+    <div class="cam-bottom">
+      <label>Чиглэл <input type="range" id="cam-yaw" min="-180" max="180" value="0" step="0.5" /></label>
+      <label>Нүдний өндөр <input type="range" id="cam-eye" min="0.5" max="2.5" value="1.6" step="0.05" /></label>
+      <label>Тунгалаг <input type="range" id="cam-op" min="0.15" max="1" value="0.6" step="0.05" /></label>
+      <label>Харах өнцөг <input type="range" id="cam-fov" min="35" max="90" value="60" step="1" /></label>
+    </div>
+  </div>
+
+  <div id="modal" class="modal hidden"><div class="modal-card" id="modal-card"></div></div>
+  <div id="toast" class="toast hidden"></div>
+</body>
+</html>
